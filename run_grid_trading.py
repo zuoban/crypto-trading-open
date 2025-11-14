@@ -303,8 +303,13 @@ async def create_exchange_adapter(config_data: dict):
                 with open(exchange_config_path, 'r', encoding='utf-8') as f:
                     exchange_config_data = yaml.safe_load(f)
 
+                # 🔥 修复：先尝试从嵌套结构读取，再从顶层读取
                 auth_config = exchange_config_data.get(
                     exchange_name, {}).get('authentication', {})
+
+                # 对于 Binance，我们使用顶层结构，所以直接从 exchange_config_data 读取
+                if exchange_name == "binance":
+                    auth_config = exchange_config_data  # 使用整个配置数据
 
                 # 🔥 修复：不同交易所使用不同的认证方式
                 if exchange_name == "hyperliquid":
@@ -325,9 +330,14 @@ async def create_exchange_adapter(config_data: dict):
                     # Lighter特殊配置将在创建适配器时单独处理
                 else:
                     # 其他交易所使用标准的 api_key/api_secret
-                    api_key = api_key or auth_config.get('api_key', "")
-                    api_secret = api_secret or auth_config.get(
-                        'private_key', "") or auth_config.get('api_secret', "")
+                    # 🔥 修复：优先从顶层读取，如果没有再从嵌套结构读取
+                    if exchange_name == "binance":
+                        api_key = api_key or auth_config.get('api_key', "")
+                        api_secret = api_secret or auth_config.get('api_secret', "")
+                    else:
+                        api_key = api_key or auth_config.get('api_key', "")
+                        api_secret = api_secret or auth_config.get(
+                            'private_key', "") or auth_config.get('api_secret', "")
                     wallet_address = wallet_address or auth_config.get(
                         'wallet_address', "")
 

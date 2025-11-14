@@ -27,6 +27,8 @@ class BinanceAdapter(ExchangeAdapter):
 
     def __init__(self, config: ExchangeConfig, event_bus=None):
         super().__init__(config, event_bus)
+
+        print(f"BinanceAdapter config: {config}")
         
         # 初始化各个模块
         self._base = BinanceBase(config)
@@ -55,13 +57,13 @@ class BinanceAdapter(ExchangeAdapter):
         
         # 🚀 初始化订阅管理器 - 加载Binance配置文件
         try:
-            subscription_config = {
+            exchange_config = {
                 'exchange': 'binance',
                 'data_types': ['ticker', 'orderbook', 'trades'],
                 'symbols': ['BTC/USDT', 'ETH/USDT', 'SOL/USDT'],  # 默认符号
                 'update_interval': 1000  # 1秒
             }
-            self.subscription_manager = create_subscription_manager('binance', subscription_config)
+            self.subscription_manager = create_subscription_manager(exchange_config)
             if self.logger:
                 self.logger.info("✅ Binance订阅管理器初始化成功")
         except Exception as e:
